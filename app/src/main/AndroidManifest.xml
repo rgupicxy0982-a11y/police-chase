@@ -2,11 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.CAMERA" />
 
     <application
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
-        android:label="FLASH PLUS" android:icon="@mipmap/flash_icon"
+        android:label="POLICE CHASE" android:icon="@mipmap/flash_icon"
         android:usesCleartextTraffic="true">
 
         <activity
