@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>POLICE CHASE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial;overflow:hidden;touch-action:manipulation}
+#game{width:100vw;height:100vh;display:block}
+#hud{position:absolute;top:15px;left:0;width:100%;display:flex;justify-content:space-around;font-size:20px;font-weight:bold;pointer-events:none}
+#panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#07111dcc;text-align:center}
+.box{background:#17283d;padding:28px 22px;border-radius:20px;width:85%;max-width:350px;border:2px solid #39b7ff}
+h1{color:#42c5ff;font-size:29px;margin:5px}
+button{background:#16a5ef;color:white;border:0;border-radius:12px;padding:15px 35px;font-size:21px;font-weight:bold;margin-top:15px}
+small{color:#c5d4e5}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud"><span>🏃 أنت</span><span>النقاط: <b id="score">0</b></span><span>👮 الشرطي</span></div>
+<div id="panel">
+<div class="box">
+<h1>POLICE CHASE</h1>
+<p>اهرب من الشرطي واقفز فوق الحواجز!</p>
+<p>👮‍♂️ 🏃‍♂️</p>
+<small>اضغط على الشاشة للقفز</small><br>
+<button id="start">ابدأ اللعب</button>
+</div>
+</div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W,H,ground,player,obstacles,score,speed,frame,running,over,copGap;
+function resize(){W=canvas.width=innerWidth*devicePixelRatio;H=canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);W=innerWidth;H=innerHeight;ground=H-95}
+addEventListener('resize',resize);resize();
+function reset(){
+player={x:W*.24,y:ground-55,vy:0,jump:false};
+obstacles=[];score=0;speed=5;frame=0;copGap=90;over=false;running=true;
+document.getElementById('panel').style.display='none';
+}
+function jump(){if(!running)return;if(!player.jump){player.vy=-15;player.jump=true}}
+canvas.addEventListener('pointerdown',jump);
+function drawPerson(x,y,color,police=false){
+ctx.lineWidth=6;ctx.lineCap='round';
+ctx.strokeStyle=color;ctx.fillStyle=color;
+ctx.beginPath();ctx.arc(x,y-43,12,0,Math.PI*2);ctx.fill();
+ctx.fillRect(x-10,y-30,20,27);
+ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x-12,y+10);ctx.moveTo(x,y-5);ctx.lineTo(x+13,y+10);ctx.stroke();
+ctx.beginPath();ctx.moveTo(x,y-24);ctx.lineTo(x-14,y-12);ctx.moveTo(x,y-24);ctx.lineTo(x+14,y-12);ctx.stroke();
+if(police){ctx.fillStyle='#f7d34b';ctx.fillRect(x-11,y-59,22,6)}
+}
+function endGame(){
+running=false;over=true;
+document.querySelector('.box').innerHTML='<h1>تم القبض عليك! 👮</h1><p>نتيجتك: '+Math.floor(score)+'</p><p>حاول مرة أخرى واهرب!</p><button id="again">إعادة اللعب</button>';
+document.getElementById('panel').style.display='flex';
+document.getElementById('again').onclick=reset;
+}
+function update(){
+if(!running)return;
+frame++;score+=.12;speed=Math.min(12,5+score/100);
+player.y+=player.vy;player.vy+=.7;
+if(player.y>=ground-55){player.y=ground-55;player.vy=0;player.jump=false}
+if(frame%85===0)obstacles.push({x:W+30,w:35,h:35+Math.random()*20});
+obstacles.forEach(o=>o.x-=speed);
+obstacles=obstacles.filter(o=>o.x>-60);
+for(const o of obstacles){
+if(player.x+12>o.x&&player.x-12<o.x+o.w&&player.y+10>ground-o.h){endGame();return}
+}
+copGap=Math.max(35,copGap-.015);
+document.getElementById('score').textContent=Math.floor(score);
+}
+function render(){
+ctx.clearRect(0,0,W,H);
+let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#132b49');sky.addColorStop(1,'#39799a');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ctx.fillStyle='#20394c';
+for(let i=0;i<9;i++){let x=(i*100-frame*speed*.2%(W+100));ctx.fillRect(x,ground-100-(i%3)*30,65,100+(i%3)*30)}
+ctx.fillStyle='#303b47';ctx.fillRect(0,ground,W,H-ground);
+ctx.fillStyle='#f4d35e';for(let x=-(frame*speed%65);x<W;x+=65)ctx.fillRect(x,ground+38,35,5);
+ctx.fillStyle='#54c76b';ctx.fillRect(0,ground-5,W,5);
+obstacles.forEach(o=>{ctx.fillStyle='#a45c2a';ctx.fillRect(o.x,ground-o.h,o.w,o.h);ctx.fillStyle='#d9944c';ctx.fillRect(o.x+5,ground-o.h+5,o.w-10,7)});
+drawPerson(W*.24,player.y,'#f5d0a0');
+drawPerson(W*.24-copGap,ground-55,'#e9edf2',true);
+if(running)update();
+requestAnimationFrame(render);
+}
+document.getElementById('start').onclick=()=>{reset()};
+render();
+</script>
+</body>
+</html>
